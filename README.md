@@ -1,6 +1,7 @@
 # Bacterial persistence kinetics: code and reproducibility package
 
-This repository accompanies the manuscript **Recovering Bacterial Persistence Kinetics from Kill-Curve Data: Identifiability and a Matched Comparison of Physics-Informed and Classical Estimation**.
+This repository accompanies the manuscript **When do bacterial kill curves identify persister
+switching rates?**.
 
 Authors: Md Masud Mondol, Shahrear Pabel, Md Shahidul Islam, and Jin Wang.
 
