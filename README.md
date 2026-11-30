@@ -137,3 +137,15 @@ The software code in this repository is released under the MIT License. The
 original experimental datasets remain subject to the terms specified by their
 respective publishers and repositories.
 
+
+
+## Ampicillin figure and sensitivity checks
+
+From the repository root, run the following commands after installing the dependencies listed above.
+
+```bash
+python figure_code/generate_ampicillin_identifiability.py
+python analysis/revision_checks.py
+```
+
+The first command reads the archived processed tables and writes [`final_manuscript_figures/ampicillin_identifiability.png`](final_manuscript_figures/ampicillin_identifiability.png). The second reproduces the oxacillin profile checks, sparse recovery simulations, low-rate-ratio refits, and zero-count sensitivity analyses. Both commands use the included data and recorded outputs.
