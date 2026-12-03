@@ -12,23 +12,32 @@ python -m pip install -r requirements.txt
 ```
 
 The full neural-network analyses require PyTorch and can take several hours or
-longer, depending on the computer. Recorded outputs are included so the final
-figures can be regenerated without rerunning every fit.
+longer, depending on the computer. The
+[root README](../README.md#quick-start) explains how to redraw the figures from
+the archived inputs.
 
 ## 2. Download the original data
 
-Download the three source datasets described in `../DATA_SOURCES.md`:
+For the empirical analyses, download the three source datasets described in
+[DATA_SOURCES.md](../DATA_SOURCES.md):
 
 - the extracted Umetani Dryad directory;
 - `41467_2020_15966_MOESM3_ESM.xlsx`; and
 - `spectrum.03276-22-s0002.xlsx`.
 
-The commands below use placeholders for their local paths.
+The commands below use placeholders for their local paths. The synthetic
+confirmation in step 4 and the rate-ratio study in step 7 use simulated data
+and can be run independently of the empirical workflow.
 
 ## 3. Verify and extract the source data
 
 ```bash
 python verify_pipeline.py --dryad-dir /path/to/DataForDryad_Uploaded
+
+python audit_sources.py \
+  --dryad-dir /path/to/DataForDryad_Uploaded \
+  --peyrusson-workbook /path/to/41467_2020_15966_MOESM3_ESM.xlsx \
+  --output outputs/source_data_audit.json
 
 python run_pipeline.py \
   --dryad-dir /path/to/DataForDryad_Uploaded \
@@ -68,22 +77,22 @@ confirmation blocks:
 
 ```bash
 python run_frozen_confirmation.py \
-  --rule calibration_phase2/frozen_pinn_rule.json \
+  --frozen-rule calibration_phase2/frozen_pinn_rule.json \
   --output-dir confirmation_blocks/block_0 \
   --seed-block 0
 
 python run_frozen_confirmation.py \
-  --rule calibration_phase2/frozen_pinn_rule.json \
+  --frozen-rule calibration_phase2/frozen_pinn_rule.json \
   --output-dir confirmation_blocks/block_1 \
   --seed-block 1
 
 python run_frozen_confirmation.py \
-  --rule calibration_phase2/frozen_pinn_rule.json \
+  --frozen-rule calibration_phase2/frozen_pinn_rule.json \
   --output-dir confirmation_blocks/block_2 \
   --seed-block 2
 
 python run_frozen_confirmation.py \
-  --rule calibration_phase2/frozen_pinn_rule.json \
+  --frozen-rule calibration_phase2/frozen_pinn_rule.json \
   --output-dir confirmation_blocks/block_3 \
   --seed-block 3
 
@@ -165,7 +174,7 @@ python peyrusson_identifiability.py \
   --profile-points 61
 
 python run_phase6_ratio.py \
-  --rule calibration_phase2/frozen_pinn_rule.json \
+  --frozen-rule calibration_phase2/frozen_pinn_rule.json \
   --output-dir phase6_ratio_final \
   --workers 4
 
@@ -176,6 +185,11 @@ The protocol JSON files in the output directories record seeds, settings,
 source checksums, and analysis rules. Where settings differ across analyses,
 the corresponding protocol file is authoritative.
 
+The archived frozen rule and the two processed population CSVs used by the
+checksum checks use LF line endings, as specified in
+[`.gitattributes`](../.gitattributes). Use a fresh checkout if checking archived
+outputs from a working copy that converted those files to CRLF.
+
 ## 8. Erlang-chain sensitivity analysis
 
 Run this command from the repository root:
@@ -183,6 +197,10 @@ Run this command from the repository root:
 ```bash
 python erlang_extension/erlang_recovery_extension.py
 ```
+
+The Erlang script reads the archived Umetani population and single-cell tables
+under `figure_code/figure_data/outputs/`. To use regenerated tables, follow the
+[figure input instructions](../README.md#figure-to-script-map) before running it.
 
 For aggregate Gaussian-residual AICc, the script counts four likelihood
 parameters: three kinetic parameters and the residual variance. The
@@ -196,8 +214,8 @@ estimated within each candidate model.
   the same kinetic rates.
 - Experimental repeated-split errors are descriptive because the splits reuse
   the same biological measurements.
-- Zero counts are excluded from log-space fitting without imputation; the
-  resulting fits are conditional on positive observations.
+- Nordholt zero counts are excluded from log-space fitting without imputation.
+  The resulting fits are conditional on positive observations.
 - Exact equality of neural-network results across hardware and software
   versions is not guaranteed.
 
