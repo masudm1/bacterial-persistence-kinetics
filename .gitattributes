@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve the recorded SHA-256 digests of these files on every checkout.
+analysis/calibration_phase2/frozen_pinn_rule.json text eol=lf
+analysis/outputs/peyrusson_replicate_log_data.csv text eol=lf
+analysis/outputs/real_replicate_log_data.csv text eol=lf
