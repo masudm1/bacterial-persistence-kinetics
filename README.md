@@ -104,7 +104,7 @@ Analysis reruns write new CSVs under `analysis/`. To plot those results, copy th
 
 | Subdirectory | CSVs used by the figure scripts |
 |---|---|
-| `outputs/` | `initial_fraction_sensitivity.csv`, `peyrusson_replicate_log_data.csv`, `profile_likelihood.csv`, `real_replicate_log_data.csv`, `single_cell_lags.csv` |
+| `outputs/` | `initial_fraction_sensitivity.csv`, `peyrusson_replicate_log_data.csv`, `profile_likelihood.csv`, `real_full_data_fits.csv`, `real_replicate_log_data.csv`, `single_cell_lags.csv` |
 | `confirmation_phase2_final/` | `confirmation_trials.csv` |
 | `nordholt_final_robust/` | `nordholt_cv_trials.csv`, `nordholt_full_fit_curves.csv`, `nordholt_replicate_data.csv` |
 | `phase6_final/` | `phase6_full_fit_curves.csv`, `phase6_real_fit_records.csv` |

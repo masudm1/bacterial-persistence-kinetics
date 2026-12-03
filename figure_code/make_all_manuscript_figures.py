@@ -16,7 +16,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Circle
 HERE = Path(__file__).resolve().parent
 PIPE = HERE / "figure_data"
 sys.path.insert(0, str(PIPE))
-from core import synthetic_dataset
+from core import SYNTHETIC_TRUE, synthetic_dataset
 
 BLUE = "#2B5DAA"
 RED = "#AA2724"
@@ -313,13 +313,12 @@ def disinfectant_fits():
         o = obs[obs.condition == condition]
         pos = o[~o.is_zero_count]
         ax.scatter(pos.time_min, pos.log_relative_abundance, s=17,
-                   c="#6B9FC4", alpha=0.65, edgecolors="none",
-                   label="Positive counts")
+                   c="#6B9FC4", alpha=0.65, edgecolors="none", label="Replicates")
         y_floor = pos.log_relative_abundance.min() - 0.5
         zero = o[o.is_zero_count]
         if len(zero):
             ax.scatter(zero.time_min, np.full(len(zero), y_floor), marker="v",
-                       s=22, c="black", label="Zero count")
+                       s=22, c="black", label="Zero count (display only)")
         sub = curves[curves.condition == condition]
         for method, (color, ls) in styles.items():
             q = sub[sub.method == method]
@@ -327,7 +326,7 @@ def disinfectant_fits():
                     ls=ls, lw=1.5, label=method)
         if condition == "nordholt_h2o2":
             last_positive = pos.time_min.max()
-            ax.axvspan(last_positive, sub.time_h.max() * 60, color="#EEEEEE", alpha=0.7)
+            ax.axvspan(last_positive, sub.time_h.max() * 60, color="#EEEEEE", alpha=0.7, zorder=0)
             ax.text(last_positive + 0.5, 0.03, "curve extrapolation",
                     color=GRAY, fontsize=8)
             ax.set_ylim(y_floor - 0.5, pos.log_relative_abundance.max() + 0.5)
@@ -335,9 +334,13 @@ def disinfectant_fits():
         ax.set_xlabel("Time (min)")
         ax.grid(alpha=0.20)
     axes[0].set_ylabel(r"$\ln[Y(t)/Y(0)]$")
-    handles, labels = axes[-1].get_legend_handles_labels()
-    axes[-1].legend(handles, labels, frameon=False, fontsize=7)
-    fig.tight_layout()
+    legend_entries = {}
+    for ax in axes:
+        handles, labels = ax.get_legend_handles_labels()
+        legend_entries.update(zip(labels, handles))
+    fig.legend(legend_entries.values(), legend_entries.keys(), loc="lower center",
+               bbox_to_anchor=(0.5, 0.015), frameon=False, ncol=3, fontsize=8)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     save(fig, "fig10_crosslab_fits.png")
 
 
@@ -384,19 +387,17 @@ def real_heldout():
 
 def profile_likelihood():
     df = pd.read_csv(PIPE / "outputs" / "profile_likelihood.csv")
+    fits = pd.read_csv(PIPE / "outputs" / "real_full_data_fits.csv")
+    reference_fits = fits.loc[
+        fits.method.eq("NLLS") & fits.initial_condition_scenario.eq("assumed_0.1pct")
+    ].set_index("condition")
+    references = reference_fits[["alpha", "beta"]].to_dict("index")
+    references["synthetic_moderate_trial_1"] = SYNTHETIC_TRUE
     specs = [
         ("synthetic_moderate_trial_1", "Synthetic, 10% noise"),
         ("ciprofloxacin", "Ciprofloxacin"),
         ("ampicillin", "Ampicillin"),
     ]
-    markers = {
-        ("synthetic_moderate_trial_1", "alpha"): 0.001,
-        ("synthetic_moderate_trial_1", "beta"): 0.1,
-        ("ciprofloxacin", "alpha"): 1e-8,
-        ("ciprofloxacin", "beta"): 0.544111,
-        ("ampicillin", "alpha"): 1e-8,
-        ("ampicillin", "beta"): 1.407855,
-    }
     fig, axes = plt.subplots(2, 3, figsize=(11.2, 6.8))
     for col, (condition, title) in enumerate(specs):
         for row, parameter in enumerate(["alpha", "beta"]):
@@ -406,7 +407,7 @@ def profile_likelihood():
                     lw=1.4, color=BLUE if parameter == "alpha" else RED)
             ax.axhline(3.841459, color=GRAY, ls="--", lw=1.2,
                        label=r"$\chi^2_{1,0.95}$")
-            ax.axvline(markers[(condition, parameter)], color="#168C2C", ls=":", lw=1.3)
+            ax.axvline(references[condition][parameter], color="#168C2C", ls=":", lw=1.3)
             ax.set_xscale("log")
             ax.set_xlabel(rf"${parameter}$ ($h^{{-1}}$)")
             ax.set_ylabel(r"$\Lambda$")
