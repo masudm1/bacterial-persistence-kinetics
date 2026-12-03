@@ -47,7 +47,7 @@ python -m pip install -r requirements.txt
 python generate_all_final_figures.py --skip-erlang-refit
 ```
 
-The generator recreates the numbered files `fig0_*` through `fig11_*` from the included processed tables and uses the supplied `fig12_nonexponential_recovery.png`. Output files are collected in `final_manuscript_figures/`. See the [figure-to-script map](#figure-to-script-map) for the separate ampicillin figure command and the associated sensitivity checks.
+The generator draws the diagrams for Figures 0–2, generates the synthetic example for Figure 3, and redraws Figures 4–11 from the archived CSVs in `figure_code/figure_data/`. With `--skip-erlang-refit`, it uses the supplied Figure 12 PNG. It collects the numbered figures in `final_manuscript_figures/`. The [figure-to-script map](#figure-to-script-map) includes the separate ampicillin figure command.
 
 To also refit the Erlang models and regenerate `fig12_nonexponential_recovery.png`, run:
 
@@ -61,9 +61,9 @@ The Erlang refit is slower because it performs multistart nonlinear fitting and 
 
 | Task | How to reproduce it |
 |---|---|
-| Regenerate the figures from the included processed tables | Run the figure-generation commands in this README. |
+| Redraw the manuscript figures using the archived inputs | Follow the [quick start](#quick-start) and run the [separate ampicillin figure command](#figure-to-script-map). |
 | Inspect the code and recorded outputs for the reported analyses | See `analysis/`, `figure_code/`, and `erlang_extension/`. |
-| Rerun the synthetic experiments | Follow [the analysis workflow](analysis/README.md). The neural-network runs can take several hours or longer. |
+| Rerun the final synthetic confirmation and rate-ratio study | Follow [the synthetic confirmation workflow](analysis/README.md#4-pinn-calibration-and-frozen-synthetic-confirmation) and the rate-ratio command in [step 7](analysis/README.md#7-final-real-data-and-rate-ratio-analyses). These runs use simulated data and can take several hours or longer. |
 | Rerun the empirical analyses from the original files | Download the three third-party datasets listed in [DATA_SOURCES.md](DATA_SOURCES.md), then follow the analysis workflow. |
 
 The repository includes the processed tables. The original workbooks are available from their respective data sources. Exact neural-network results can vary with software versions and hardware.
@@ -89,7 +89,7 @@ The PNG files are in [`final_manuscript_figures/`](final_manuscript_figures/).
 | `fig11_real_heldout.png` | Experimental held-out errors | `figure_code/generate_updated_figures.py` |
 | `fig12_nonexponential_recovery.png` | Erlang residence-time sensitivity | `erlang_extension/erlang_recovery_extension.py` |
 
-The main generator runs the scripts for the numbered files in order. Some figures are redrawn by a later script to apply the final panel layout.
+The main generator builds Figures 0–11, redraws Figures 2, 4, 5, and 11 with their final layouts, and then handles Figure 12 according to the Erlang refit option.
 
 After installing the dependencies, run the following commands from the repository root to regenerate the ampicillin figure and reproduce the additional sensitivity checks.
 
@@ -98,19 +98,31 @@ python figure_code/generate_ampicillin_identifiability.py
 python analysis/revision_checks.py
 ```
 
-The first command reads the archived processed tables and writes [`ampicillin_identifiability.png`](final_manuscript_figures/ampicillin_identifiability.png). The second reproduces the oxacillin profile checks, sparse recovery simulations, refits at the lowest switching-rate ratio, and zero-count sensitivity analyses. Both commands use the data and recorded outputs included in the repository.
+The first command reads the archived figure inputs and writes [`ampicillin_identifiability.png`](final_manuscript_figures/ampicillin_identifiability.png). The second reads the recorded outputs under `analysis/` to reproduce the oxacillin profile checks, sparse recovery simulations, refits at the lowest switching-rate ratio, and zero-count sensitivity analyses.
+
+Analysis reruns write new CSVs under `analysis/`. To plot those results, copy the regenerated files below from `analysis/` into `figure_code/figure_data/`, preserving their subdirectory names. This replaces the corresponding archived plotting inputs in your checkout.
+
+| Subdirectory | CSVs used by the figure scripts |
+|---|---|
+| `outputs/` | `initial_fraction_sensitivity.csv`, `peyrusson_replicate_log_data.csv`, `profile_likelihood.csv`, `real_replicate_log_data.csv`, `single_cell_lags.csv` |
+| `confirmation_phase2_final/` | `confirmation_trials.csv` |
+| `nordholt_final_robust/` | `nordholt_cv_trials.csv`, `nordholt_full_fit_curves.csv`, `nordholt_replicate_data.csv` |
+| `phase6_final/` | `phase6_full_fit_curves.csv`, `phase6_real_fit_records.csv` |
+| `phase6_ratio_final/` | `phase6_ratio_trials.csv` |
+
+Run the main generator and the separate ampicillin command after copying the inputs. To refit Figure 12 using the refreshed Umetani and single-cell tables, run the generator without `--skip-erlang-refit`.
 
 ## Full analysis workflow
 
 The complete command sequence is documented in [analysis/README.md](analysis/README.md). The main analysis follows these rules.
 
 1. Biological replicates are retained as separate observations.
-2. Each replicate is normalized by its own time-zero measurement.
+2. Umetani and Nordholt counts are normalized to each replicate's own time-zero measurement. The Peyrusson workbook supplies log10 relative abundances, which the analysis converts to natural logs.
 3. Training and held-out splits are made by time point.
-4. NLLS, PINN, and the unconstrained neural network use the same training rows, held-out rows, and initial conditions.
+4. Within each comparison, the fitted methods share the same training rows, held-out rows, and initial conditions.
 5. PINN candidates are selected using the training objective alone.
 6. Synthetic observations are generated from deterministic ODE totals with independent Gaussian measurement error on the population scale.
-7. Zero counts are retained in the extraction records and omitted from the main logarithmic fits without imputation. The additional zero-count analysis examines sensitivity to assumed reporting limits.
+7. Nordholt zero counts are retained in the extraction records and omitted from the main logarithmic fits without imputation. The additional zero-count analysis examines sensitivity to assumed reporting limits.
 
 The experimental held-out split summaries are descriptive because repeated splits reuse the same biological measurements.
 
